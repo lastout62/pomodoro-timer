@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포모도로 타이머</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="focus">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>포모도로</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="테마 전환" title="라이트/다크 모드 전환">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="시간 및 설정 열기" title="설정">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="card">
+      <nav class="mode-tabs" role="tablist" aria-label="타이머 모드">
+        <button class="mode-tab active" type="button" role="tab" data-mode="focus" aria-selected="true">집중</button>
+        <button class="mode-tab" type="button" role="tab" data-mode="short" aria-selected="false">짧은 휴식</button>
+        <button class="mode-tab" type="button" role="tab" data-mode="long" aria-selected="false">긴 휴식</button>
+      </nav>
+
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="116"></circle>
+          <circle id="ringProgress" class="ring-progress" cx="130" cy="130" r="116"></circle>
+        </svg>
+        <div class="timer-center">
+          <span id="modeLabel" class="mode-label">집중 시간</span>
+          <div id="timeDisplay" class="time-display" role="timer" aria-live="off">25:00</div>
+          <div id="cycleDots" class="cycle-dots" aria-label="긴 휴식까지 진행률"></div>
+        </div>
+      </div>
+
+      <div class="quick-adjust" aria-label="빠른 시간 설정">
+        <label class="inline-time">
+          <span>집중</span>
+          <input id="quickFocus" type="number" min="1" max="120" step="1" aria-label="집중 시간(분)" />
+          <span>분</span>
+        </label>
+        <span class="divider" aria-hidden="true">·</span>
+        <label class="inline-time">
+          <span>휴식</span>
+          <input id="quickShort" type="number" min="1" max="60" step="1" aria-label="짧은 휴식 시간(분)" />
+          <span>분</span>
+        </label>
+        <span class="divider" aria-hidden="true">·</span>
+        <label class="inline-time">
+          <span>긴 휴식</span>
+          <input id="quickLong" type="number" min="1" max="90" step="1" aria-label="긴 휴식 시간(분)" />
+          <span>분</span>
+        </label>
+      </div>
+
+      <div class="controls">
+        <button id="resetBtn" class="btn btn-secondary" type="button" title="초기화 (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button id="startPauseBtn" class="btn btn-primary" type="button">시작</button>
+        <button id="skipBtn" class="btn btn-secondary" type="button" title="다음 단계로 건너뛰기 (S)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="task-row">
+        <input id="taskInput" type="text" maxlength="80" placeholder="지금 집중할 일을 적어두세요..." aria-label="현재 작업" />
+      </div>
+    </main>
+
+    <section class="stats-bar" aria-label="오늘의 기록">
+      <div class="stat">
+        <span class="stat-label">오늘 완료</span>
+        <strong id="statSessions" class="stat-value">0회</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">총 집중 시간</span>
+        <strong id="statMinutes" class="stat-value">0분</strong>
+      </div>
+      <div class="stat stat-shortcuts">
+        <kbd>Space</kbd> 시작/일시정지
+        <kbd>R</kbd> 초기화
+        <kbd>S</kbd> 다음
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle">타이머 설정</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="설정 닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="group-label">빠른 프리셋</label>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-focus="25" data-short="5" data-long="15">기본 25 / 5</button>
+            <button type="button" class="preset-btn" data-focus="50" data-short="10" data-long="20">딥워크 50 / 10</button>
+            <button type="button" class="preset-btn" data-focus="15" data-short="3" data-long="10">짧게 15 / 3</button>
+          </div>
+        </div>
+
+        <div class="grid-inputs">
+          <label class="field">
+            <span>집중 시간 (분)</span>
+            <input id="settingFocus" type="number" min="1" max="120" step="1" />
+          </label>
+          <label class="field">
+            <span>짧은 휴식 (분)</span>
+            <input id="settingShort" type="number" min="1" max="60" step="1" />
+          </label>
+          <label class="field">
+            <span>긴 휴식 (분)</span>
+            <input id="settingLong" type="number" min="1" max="90" step="1" />
+          </label>
+          <label class="field">
+            <span>긴 휴식 주기 (회)</span>
+            <input id="settingInterval" type="number" min="2" max="10" step="1" />
+          </label>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-row">
+            <span>다음 단계 자동 시작</span>
+            <input id="settingAutoStart" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>종료 알림음</span>
+            <div class="toggle-right">
+              <button id="testSoundBtn" type="button" class="text-btn">테스트</button>
+              <input id="settingSound" type="checkbox" />
+            </div>
+          </label>
+          <label class="toggle-row">
+            <span>데스크톱 알림</span>
+            <input id="settingNotify" type="checkbox" />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetStatsBtn" type="button" class="text-btn danger">오늘 기록 초기화</button>
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-sm">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
